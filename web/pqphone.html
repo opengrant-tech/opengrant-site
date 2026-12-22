@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-Quantum on a $150 Phone — ML-DSA-44 Measured | opengrant</title>
+<meta name="description" content="We ran ML-DSA-44 (NIST FIPS 204) on a $150 Motorola G40: 466 µs sign, 142 µs verify, 1,810 signs/second sustained. Solana's post-quantum upgrade, measured where users actually sign.">
+<meta property="og:title" content="Post-Quantum on a $150 Phone — ML-DSA-44 Measured">
+<meta property="og:description" content="Sign 0.47 ms · verify 142 µs · 1,810 signs/s sustained on a Snapdragon 732G. NIST FIPS 204, measured — not modeled.">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/site.css?v=pq2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23d81f2a'/><path d='M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z' fill='%23fff'/></svg>">
+<style>
+body{font-size:15px;line-height:1.55}
+.top,.top .edge{height:52px}
+.eyebrow{font:600 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:30px 0 6px}
+.mast{padding:0}
+.mast h1{font-size:36px;line-height:1.08;letter-spacing:-.035em;margin:0;font-weight:750;max-width:24ch}
+.mast p.lede{color:var(--ink-2);margin:12px 0 0;max-width:66ch;font-size:15.5px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;padding:18px 0 0}
+.cta a{border:1px solid var(--line-3);border-radius:6px;padding:8px 13px;font:600 12.5px var(--sans);color:var(--ink)}
+.cta a.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.bigrow{display:flex;gap:34px;flex-wrap:wrap;padding:24px 0 8px;border-bottom:1px solid var(--line-2)}
+.bigrow .b .n{font:700 44px/1 var(--mono);letter-spacing:-.03em}
+.bigrow .b .l{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);padding-top:6px}
+.bigrow .b .s{font:11.5px var(--mono);color:var(--ink-3)}
+h2{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:28px 0 8px}
+h3{font-size:15px;margin:0 0 4px;letter-spacing:-.01em}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;margin:14px 0 0}
+@media(max-width:760px){.why{grid-template-columns:1fr}}
+.why .c{border-top:2px solid var(--ink);padding:10px 0 6px}
+.why .c p{margin:0;color:var(--ink-2);font-size:13.5px}
+.why .c .tag{font:600 10px var(--mono);color:var(--accent);letter-spacing:.06em}
+table{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink-3);font-weight:600}
+td.hl{color:var(--accent);font-weight:700}
+.note{font:12px var(--mono);color:var(--ink-3);margin-top:8px}
+svg.chart{width:100%;height:auto;display:block;margin:6px 0 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.lg{display:flex;gap:18px;font:11px var(--mono);color:var(--ink-3);margin-top:6px}
+.lg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.refs{font:12px var(--mono);color:var(--ink-3);line-height:1.7}
+footer.site{margin-top:34px;padding:16px 0 30px;border-top:1px solid var(--line);color:var(--ink-3);font:11.5px var(--mono)}
+@media(max-width:640px){.mast h1{font-size:29px}.bigrow .b .n{font-size:31px} table{font-size:11px; display:block; overflow-x:auto; white-space:nowrap; max-width:100%}}
+</style>
+</head>
+<body>
+<div class="top"><div class="edge">
+  <a class="brand" href="/"><svg width="20" height="20" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d81f2a"/><path d="M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z" fill="#ffffff"/></svg>open<span>grant</span></a>
+  <nav class="nav"><a href="/pqphone" aria-current="page">PQ phone</a><a href="/slot">Slot</a></nav>
+</div></div>
+
+<div class="edge">
+  <div class="eyebrow">Post-quantum benchmark · measured on a device</div>
+  <div class="mast">
+    <h1>Post-quantum on a $150 phone. Measured, not modeled.</h1>
+    <p class="lede">NIST standardized ML-DSA (FIPS 204) in 2024. Solana puts post-quantum signatures on mainnet by March 2027. We ran the exact signing scheme on a Motorola G40 — a $150 Snapdragon 732G handset, the kind most of the world actually carries — with no emulator and no server in the loop.</p>
+    <div class="cta"><a class="pri" href="/slot">See Slot, our other project →</a><a href="#method">How we measured</a><a href="#xeon">Xeon vs. phone</a></div>
+  </div>
+
+  <div class="bigrow">
+    <div class="b"><div class="n">0.47 <span style="font-size:18px">ms</span></div><div class="l">Sign one PQ transaction</div><div class="s">ML-DSA-44 median · 466 µs</div></div>
+    <div class="b"><div class="n">142 <span style="font-size:18px">µs</span></div><div class="l">Verify a PQ signature</div><div class="s">6,973 per second · one A76 core</div></div>
+    <div class="b"><div class="n">1,810 <span style="font-size:18px">/s</span></div><div class="l">Sustained signing · 60 s</div><div class="s">35.7 → 46.1 °C · no throttle</div></div>
+  </div>
+
+  <div class="why">
+    <div class="c"><div class="tag">WALLET UX</div><h3>Half a millisecond.</h3><p>Tap → signature = 0.47 ms median. Your bank app's loading spinner is slower than this. Post-quantum does not break wallet UX.</p></div>
+    <div class="c"><div class="tag">THE XEON GAP</div><h3>8.5× — and it does not matter.</h3><p>AVX-512 server code verifies in 16.65 µs; this phone does 142 µs. That is 8.5×. The phone is not the bottleneck.</p></div>
+    <div class="c"><div class="tag">50 ms SLOTS</div><h3>~100× headroom.</h3><p>A 50 ms New Constellation slot has room for ~100 phone-signed transactions. Full block throughput: that is a validator job, not a phone job.</p></div>
+  </div>
+
+  <h2>ML-DSA-44 — Moto G40 Fusion (Snapdragon 732G)</h2>
+  <table>
+    <tr><th>operation</th><th>big core 2.3 GHz</th><th>little core 1.8 GHz</th><th>big ops/s</th></tr>
+    <tr><td>keygen (median)</td><td class="hl">126.3 µs</td><td>393.2 µs</td><td>7,867</td></tr>
+    <tr><td>sign (median)</td><td class="hl">466.2 µs</td><td>1,732.2 µs</td><td>1,689</td></tr>
+    <tr><td>verify (median)</td><td class="hl">142.1 µs</td><td>465.5 µs</td><td>6,973</td></tr>
+  </table>
+  <div class="note">Dilithium2 reference C (FIPS 204), gcc -O2, 200 B message · pk 1,312 / sk 2,560 / signature 2,420 bytes · sign mean 592 µs, p95 1,363 µs, min 246 µs — rejection sampling makes signing a distribution, not a constant.</div>
+
+  <h2>Ed25519 baseline — same phone, same core</h2>
+  <table>
+    <tr><th>operation</th><th>median</th><th>ops/s</th></tr>
+    <tr><td>keygen</td><td>44.2 µs</td><td>22,372</td></tr>
+    <tr><td>sign</td><td>47.2 µs</td><td>20,888</td></tr>
+    <tr><td>verify</td><td>151.4 µs</td><td>6,546</td></tr>
+  </table>
+  <div class="note">On this device the ML-DSA-44 reference verifier (142 µs) is faster than the ed25519 reference verifier (151 µs). Signing is ~10× slower — that is the real price of post-quantum.</div>
+
+  <h2>60 seconds of continuous signing — big core</h2>
+  <svg class="chart" viewBox="0 0 640 132" preserveAspectRatio="none">
+    <polyline fill="none" stroke="#d81f2a" stroke-width="1.6" points="0.0,20.6 10.8,62.4 21.7,11.2 32.5,15.9 43.4,81.3 54.2,71.8 65.1,86.8 75.9,67.1 86.8,40.3 97.6,60.0 108.5,71.0 119.3,95.5 130.2,11.2 141.0,45.8 151.9,80.5 162.7,74.2 173.6,53.7 184.4,47.4 195.3,71.8 206.1,103.3 216.9,62.4 227.8,59.2 238.6,67.1 249.5,55.3 260.3,56.8 271.2,52.9 282.0,74.2 292.9,54.5 303.7,18.2 314.6,70.2 325.4,67.9 336.3,57.6 347.1,40.3 358.0,68.7 368.8,89.2 379.7,66.3 390.5,77.3 401.4,73.4 412.2,49.0 423.1,62.4 433.9,103.3 444.7,10.4 455.6,34.0 466.4,46.6 477.3,14.3 488.1,86.8 499.0,52.1 509.8,71.0 520.7,56.1 531.5,90.7 542.4,87.6 553.2,26.1 564.1,8.0 574.9,71.8 585.8,36.4 596.6,63.9 607.5,52.9 618.3,58.4 629.2,67.1 640.0,112.0"/>
+    <polyline fill="none" stroke="#8a8a93" stroke-width="1.2" stroke-dasharray="3 3" points="0.0,112.0 10.8,106.0 21.7,102.0 32.5,83.0 43.4,8.0 54.2,54.0 65.1,44.0 75.9,47.0 86.8,73.0 97.6,57.0 108.5,80.0 119.3,76.0 130.2,83.0 141.0,83.0 151.9,83.0 162.7,80.0 173.6,80.0 184.4,80.0 195.3,83.0 206.1,76.0 216.9,67.0 227.8,83.0 238.6,83.0 249.5,76.0 260.3,80.0 271.2,73.0 282.0,76.0 292.9,76.0 303.7,76.0 314.6,76.0 325.4,76.0 336.3,76.0 347.1,80.0 358.0,76.0 368.8,76.0 379.7,28.0 390.5,28.0 401.4,21.0 412.2,37.0 423.1,37.0 433.9,63.0 444.7,76.0 455.6,73.0 466.4,57.0 477.3,63.0 488.1,70.0 499.0,70.0 509.8,60.0 520.7,70.0 531.5,31.0 542.4,37.0 553.2,41.0 564.1,37.0 574.9,57.0 585.8,67.0 596.6,70.0 607.5,67.0 618.3,47.0 629.2,44.0 640.0,67.0"/>
+  </svg>
+  <div class="lg"><span><i style="background:#d81f2a"></i>signs/s (1,743–1,875 · mean 1,810)</span><span><i style="background:#8a8a93"></i>SoC temperature (35.7 → peak 46.1 °C)</span></div>
+  <div class="note">No throttling in 60 s: mean sign time 552 µs at second 1, 573 µs at second 60. 108,611 signatures computed.</div>
+
+  <h2 id="xeon">Xeon vs. phone — verify, single core</h2>
+  <table>
+    <tr><th>implementation</th><th>verify</th><th>vs. this phone</th></tr>
+    <tr><td>fd_mldsa44 (AVX-512, nykdotdev)</td><td>16.65 µs</td><td class="hl">8.5× faster</td></tr>
+    <tr><td>agave-pq ml-dsa 0.1.3 (Xeon)</td><td>92.8 µs</td><td>1.5× faster</td></tr>
+    <tr><td>this phone — reference C, A76 2.3 GHz</td><td>142.1 µs</td><td>—</td></tr>
+  </table>
+
+  <h2 id="method">Device &amp; method</h2>
+  <table>
+    <tr><td style="color:var(--ink-3)">device</td><td>Motorola moto g(40) fusion · sm6150 · Android 12 · 6 GB</td></tr>
+    <tr><td style="color:var(--ink-3)">cpu</td><td>2× Cortex-A76 @2.30 GHz (big) · 6× Cortex-A55 @1.80 GHz (little)</td></tr>
+    <tr><td style="color:var(--ink-3)">compiler</td><td>gcc 16.2.0 (Debian, aarch64) -O2 · reference C, no assembly</td></tr>
+    <tr><td style="color:var(--ink-3)">setup</td><td>sched_setaffinity to cpu6 (big) or cpu0 (little) · governor: performance</td></tr>
+    <tr><td style="color:var(--ink-3)">timer</td><td>clock_gettime(CLOCK_MONOTONIC), per operation</td></tr>
+    <tr><td style="color:var(--ink-3)">samples</td><td>n = 2,000 sign · 5,000 verify · 300 keygen (big) · 1,000 / 3,000 / 200 (little)</td></tr>
+    <tr><td style="color:var(--ink-3)">source</td><td>pq-crystals/dilithium (FIPS 204) · orlp/ed25519</td></tr>
+  </table>
+
+  <h2>References</h2>
+  <div class="refs">
+    NIST FIPS 204 — Module-Lattice-Based Digital Signature Standard (ML-DSA), Aug 2024.<br>
+    Solana — post-quantum mainnet target Mar 31, 2027 (ML-DSA-44, TransactionV2, SIMD-0759 / SIMD-0784).<br>
+    Xeon figures — @nykdotdev, Dec 21 2026 (agave-pq 92.8 µs; fd_mldsa44 16.65 µs, AVX-512).<br>
+    Raw code + data: /pqphone-bench (bench_dilithium.c, bench_ed25519.c, bench_sustain.c, sustain_big.txt).
+  </div>
+
+  <footer class="site">opengrant.tech / pqphone — measured 2026-12-22 on a rooted Moto G40 (Kali chroot) · ML-DSA-44 = Dilithium2 reference C · independent; not affiliated with Anza, Solana Foundation, or NIST.</footer>
+</div>
+</body>
+</html>
