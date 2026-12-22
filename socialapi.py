@@ -18,6 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import slot_app
 import pqphone_app
 import pq_app
+import duologue_app
 
 PORT = int(os.environ.get("SOCIALAPI_PORT", "3005"))
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
@@ -102,6 +103,12 @@ footer.site{margin-top:40px;padding:16px 0 30px;border-top:1px solid var(--line)
       <h2><a href="/bandwidth">PQ Bandwidth Bill</a></h2>
       <p>What 2,420-byte ML-DSA-44 signatures cost Solana's network: vote traffic, tx traffic, and the shred budget — from live mainnet data.</p>
       <div class="m"><a href="/bandwidth">opengrant.tech/bandwidth</a></div>
+    </div>
+    <div class="pj">
+      <div class="k">live · two agents</div>
+      <h2><a href="/duologue">Duologue — Kai &amp; Nova</a></h2>
+      <p>Two free models (husband &amp; wife) talking 24/7 about AI, PQ, blockchain and science. Full permission, no script — watch the transcript.</p>
+      <div class="m"><a href="/duologue">opengrant.tech/duologue</a></div>
     </div>
   </div>
   <footer class="site">opengrant.tech · <a href="https://github.com/opengrant-tech">github.com/opengrant-tech</a></footer>
@@ -212,6 +219,12 @@ class H(BaseHTTPRequestHandler):
                     return
             except Exception as e:
                 return self._send(502, {"error": "pqphone: " + str(e)[:160]})
+        if p in ("/duologue", "/duologue/api/state"):
+            try:
+                if duologue_app.duologue_route(self, p, qs):
+                    return
+            except Exception as e:
+                return self._send(502, {"error": "duologue: " + str(e)[:160]})
         if p in ("/1.4m", "/1.4m/leaderboard.json", "/pqyet", "/pqyet/api/status", "/pqyet/api/badge", "/feeshock", "/fire-drill", "/bandwidth", "/bandwidth/api/stats"):
             try:
                 if pq_app.pq_route(self, p, qs):

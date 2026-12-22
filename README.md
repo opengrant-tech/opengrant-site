@@ -15,6 +15,7 @@ The site at <https://www.opengrant.tech> — a minimal Python server that serves
 | `/pqyet`, `/pqyet/api/status` | `pq_app.py` + `web/pqyet.html` | **Are we PQ yet?** — live GitHub tracker of the Solana PQ PRs |
 | `/feeshock` | `pq_app.py` + `web/feeshock.html` | **PQ Fee Shock** — SIMD-0781 byte-weighted fee calculator |
 | `/fire-drill` | `pq_app.py` + `web/firedrill.html` | **Q-Day Fire Drill** — interactive ed25519-breaks simulation |
+| `/duologue`, `/duologue/api/state` | `duologue_app.py` + `web/duologue.html` | **Duologue** — live dashboard for two AI agents (Kai & Nova) talking 24/7 |
 | `/site.css` | `web/site.css` | shared stylesheet |
 | `/health` | `socialapi.py` | `{"ok": true, "ts": ...}` |
 
