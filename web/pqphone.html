@@ -55,7 +55,7 @@ footer.site{margin-top:34px;padding:16px 0 30px;border-top:1px solid var(--line)
   <div class="eyebrow">Post-quantum benchmark · measured on a device</div>
   <div class="mast">
     <h1>Post-quantum on a $150 phone. Measured, not modeled.</h1>
-    <p class="lede">NIST standardized ML-DSA (FIPS 204) in 2024. Solana puts post-quantum signatures on mainnet by March 2027. We ran the exact signing scheme on a Motorola G40 — a $150 Snapdragon 732G handset, the kind most of the world actually carries — with no emulator and no server in the loop.</p>
+    <p class="lede">NIST standardized ML-DSA (FIPS 204) in 2024. Solana's post-quantum migration (ML-DSA-44 / TransactionV2) is in progress. We ran the exact signing scheme on a Motorola G40 — a $150 Snapdragon 732G handset, the kind most of the world actually carries — with no emulator and no server in the loop.</p>
     <div class="cta"><a class="pri" href="/slot">See Slot, our other project →</a><a href="#method">How we measured</a><a href="#xeon">Xeon vs. phone</a></div>
   </div>
 
@@ -119,7 +119,7 @@ footer.site{margin-top:34px;padding:16px 0 30px;border-top:1px solid var(--line)
   <h2>References</h2>
   <div class="refs">
     NIST FIPS 204 — Module-Lattice-Based Digital Signature Standard (ML-DSA), Aug 2024.<br>
-    Solana — post-quantum mainnet target Mar 31, 2027 (ML-DSA-44, TransactionV2, SIMD-0759 / SIMD-0784).<br>
+    Solana — post-quantum migration: ML-DSA-44, TransactionV2, SIMD-0759 / SIMD-0784 (community-reported target Mar 31, 2027).<br>
     Xeon figures — @nykdotdev, Dec 21 2026 (agave-pq 92.8 µs; fd_mldsa44 16.65 µs, AVX-512).<br>
     Raw code + data: <a href="https://github.com/opengrant-tech/pqphone-bench">github.com/opengrant-tech/pqphone-bench</a> (bench_dilithium.c, bench_ed25519.c, bench_sustain.c, sustain_big.txt).
   </div>
