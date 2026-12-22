@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q-Day Fire Drill — what happens to your wallet if ed25519 breaks | opengrant</title>
+<meta name="description" content="An interactive Q-day drill: did your wallet register a post-quantum key in Solana's pq-key-registry? Simulate what happens if ed25519 is broken tonight.">
+<link rel="stylesheet" href="/site.css?v=og3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23d81f2a'/><path d='M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z' fill='%23fff'/></svg>">
+<style>
+body{font-size:15px;line-height:1.55}
+.top,.top .edge{height:52px}
+.eyebrow{font:600 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:30px 0 6px}
+.mast h1{font-size:42px;line-height:1.04;letter-spacing:-.04em;margin:0;font-weight:780}
+.mast p.lede{color:var(--ink-2);margin:12px 0 0;max-width:66ch;font-size:15.5px}
+.ask{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 0;align-items:center}
+.ask .q{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.ask button{font:600 14px var(--sans);border:1px solid var(--line-3);background:var(--panel);color:var(--ink);border-radius:8px;padding:10px 18px;cursor:pointer}
+.ask button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.result{margin:22px 0 0;border:1px solid var(--line-2);border-radius:10px;padding:22px 24px;background:var(--panel)}
+.result .v{font:780 34px/1 var(--mono);letter-spacing:-.03em}
+.result .v.survive{color:#15803d}
+.result .v.lose{color:var(--accent)}
+.result p{color:var(--ink-2);margin:10px 0 0;max-width:66ch}
+.steps{list-style:none;margin:18px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 44px;color:var(--ink-2);font-size:14px;opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
+.steps li.show{opacity:1;transform:none}
+.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:1px solid var(--line-3);font:600 12px var(--mono);display:flex;align-items:center;justify-content:center;color:var(--ink-3)}
+.steps b{color:var(--ink)}
+.steps code{font-family:var(--mono);font-size:12.5px;color:var(--ink-2)}
+h2{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:30px 0 8px}
+.note{font:12px var(--mono);color:var(--ink-3);margin-top:12px}
+a.u{border-bottom:1px solid var(--line-3)}
+a.u:hover{border-color:var(--accent)}
+footer.site{margin-top:36px;padding:16px 0 30px;border-top:1px solid var(--line);color:var(--ink-3);font:11.5px var(--mono)}
+</style>
+</head>
+<body>
+<div class="top"><div class="edge">
+  <a class="brand" href="/"><svg width="20" height="20" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d81f2a"/><path d="M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z" fill="#ffffff"/></svg>open<span>grant</span></a>
+  <nav class="nav"><a href="/1.4m">1.4M</a><a href="/pqyet">PQ yet?</a><a href="/feeshock">Fee shock</a><a href="/fire-drill" aria-current="page">Fire drill</a><a href="https://github.com/opengrant-tech">GitHub ↗</a></nav>
+</div></div>
+
+<div class="edge">
+  <div class="eyebrow">Interactive · Q-day</div>
+  <div class="mast">
+    <h1>Q-Day Fire Drill</h1>
+    <p class="lede">Every Solana transaction today is signed with Ed25519. If it breaks, a forged signature is enough to move any wallet that
+    hasn't pre-committed a post-quantum key. Answer one question and watch your wallet's night unfold.</p>
+  </div>
+
+  <div class="ask">
+    <span class="q">Did your wallet register a PQ key in pq-key-registry?</span>
+    <button id="yes">Yes, I registered</button>
+    <button id="no">No, I didn't</button>
+  </div>
+
+  <div class="result" id="result" hidden>
+    <div class="v" id="verdict"></div>
+    <p id="sub"></p>
+    <ol class="steps" id="steps"></ol>
+  </div>
+
+  <h2>What the registry actually stores</h2>
+  <p style="color:var(--ink-2);max-width:70ch;font-size:14px">A Merkle root that binds your wallet address and your set of PQ public keys
+  (by default ML-DSA-44, FN-DSA-R3-512 and SLH-DSA-SHA2-128s), in a PDA <code>[b"registry", wallet]</code>.
+  The keys are derived from your ed25519 seed, so your existing backup covers them.
+  Registration costs the rent-exempt minimum for the account (v1: 74 bytes → 520,150 lamports ≈ 0.00052 SOL, on 2026-12-11).
+  The program cannot move funds — every program decides authority by whether the wallet signed; the runtime makes that call.</p>
+  <div class="note">sources: <a class="u" href="https://github.com/solana-program/pq-key-registry">solana-program/pq-key-registry</a> ·
+  <a class="u" href="https://github.com/solana-foundation/solana-improvement-documents/pull/782">SIMD-0782</a> ·
+  <a class="u" href="https://github.com/apfitzge/agave/pull/23">apfitzge/agave#23</a> ·
+  demo software, unaudited; program has no fixed id yet.</div>
+
+  <footer class="site">opengrant.tech / fire-drill — a simulation of the documented Q-day procedure, not a claim of live protection · <a href="https://github.com/opengrant-tech">github.com/opengrant-tech</a></footer>
+</div>
+
+<script>
+const yesSteps = [
+  '<b>Before Q-day:</b> your wallet derived PQ key pairs from its ed25519 seed and registered a Merkle root (wallet + key set) in its registry PDA, signed with ed25519.',
+  '<b>Q-day:</b> ed25519 breaks. The cluster halts and restores registry state from a snapshot — your root is in every later snapshot, because a forged ed25519 signature alone cannot replace or delete it.',
+  '<b>Validators patched:</b> <code>qday_disable_ed25519</code> switches the runtime to PQ verification for your wallet.',
+  '<b>Your spend:</b> signed with your ML-DSA-44 key + Merkle proof (compact proof: ~3,805 B spend in v1 terms). <code>verify_key_compact</code> checks the leaf against your root.',
+  '<b>Result:</b> SIMD-0782 two-stage recovery tests report 100% recovery across Native SOL, SPL Token, Token-2022, Stake and Upgrade Authority (97.81 µs p50 → 79,292 tx/s on 8 cores).'
+];
+const noSteps = [
+  '<b>Before Q-day:</b> nothing registered. No commitment to any post-quantum key exists on chain for this wallet.',
+  '<b>Q-day:</b> ed25519 breaks. A forged signature from your wallet is now valid everywhere: System, Token, Stake — anyone, any instruction.',
+  '<b>Your spend:</b> an attacker moves your SOL and tokens. There is nothing in the registry snapshot to recover from — the registry only stores what was committed before the attack.',
+  '<b>Result:</b> lost. The only fix is having registered before the snapshot.'
+];
+let timer = null;
+function run(kind) {
+  document.getElementById('yes').classList.toggle('on', kind === 'yes');
+  document.getElementById('no').classList.toggle('on', kind === 'no');
+  document.getElementById('result').hidden = false;
+  const v = document.getElementById('verdict');
+  v.textContent = kind === 'yes' ? 'YOU SURVIVE' : 'YOU LOSE';
+  v.className = 'v ' + (kind === 'yes' ? 'survive' : 'lose');
+  document.getElementById('sub').textContent = kind === 'yes'
+    ? 'A registered PQ key is the escape hatch. Without it, Q-day is terminal.'
+    : 'No registered PQ key — ed25519 breaking means anyone can sign for you.';
+  const ol = document.getElementById('steps');
+  ol.innerHTML = (kind === 'yes' ? yesSteps : noSteps).map(s => '<li>' + s + '</li>').join('');
+  if (timer) clearTimeout(timer);
+  const items = [...ol.querySelectorAll('li')];
+  items.forEach((li, i) => setTimeout(() => li.classList.add('show'), 90 + i * 260));
+}
+document.getElementById('yes').addEventListener('click', () => run('yes'));
+document.getElementById('no').addEventListener('click', () => run('no'));
+</script>
+</body>
+</html>

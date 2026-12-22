@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PQ Fee Shock — SIMD-0781 byte-weighted fee calculator | opengrant</title>
+<meta name="description" content="Under SIMD-0781 a signature is priced by its witness bytes: fee = ceil(excess_witness_bytes / 64) × lamports_per_signature. See what an ML-DSA-44 spend costs.">
+<link rel="stylesheet" href="/site.css?v=og3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23d81f2a'/><path d='M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z' fill='%23fff'/></svg>">
+<style>
+body{font-size:15px;line-height:1.55}
+.top,.top .edge{height:52px}
+.eyebrow{font:600 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:30px 0 6px}
+.mast h1{font-size:42px;line-height:1.04;letter-spacing:-.04em;margin:0;font-weight:780}
+.mast p.lede{color:var(--ink-2);margin:12px 0 0;max-width:66ch;font-size:15.5px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0 0}
+@media(max-width:720px){.calc{grid-template-columns:1fr}}
+.fld{border:1px solid var(--line-2);border-radius:8px;padding:14px 16px;background:var(--panel)}
+.fld label{display:block;font:600 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.fld input[type=number]{width:100%;font:700 26px var(--mono);border:0;background:transparent;color:var(--ink);outline:none;padding:0}
+.fld input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}
+.fld .hint{font:11.5px var(--mono);color:var(--ink-3)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.presets button{font:12px var(--mono);border:1px solid var(--line-3);background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink-2)}
+.presets button:hover{border-color:var(--accent);color:var(--accent)}
+.out{display:flex;gap:34px;flex-wrap:wrap;padding:22px 0 10px;border-bottom:1px solid var(--line-2)}
+.out .b .n{font:700 36px/1 var(--mono);letter-spacing:-.03em}
+.out .b .n.red{color:var(--accent)}
+.out .b .l{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);padding-top:6px}
+h2{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:30px 0 8px}
+table{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink-3);font-weight:600}
+td.hl{color:var(--accent);font-weight:700}
+.note{font:12px var(--mono);color:var(--ink-3);margin-top:10px}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:14px 16px;font:12.5px/1.55 var(--mono);overflow:auto}
+a.u{border-bottom:1px solid var(--line-3)}
+a.u:hover{border-color:var(--accent)}
+footer.site{margin-top:36px;padding:16px 0 30px;border-top:1px solid var(--line);color:var(--ink-3);font:11.5px var(--mono)}
+</style>
+</head>
+<body>
+<div class="top"><div class="edge">
+  <a class="brand" href="/"><svg width="20" height="20" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d81f2a"/><path d="M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z" fill="#ffffff"/></svg>open<span>grant</span></a>
+  <nav class="nav"><a href="/1.4m">1.4M</a><a href="/pqyet">PQ yet?</a><a href="/feeshock" aria-current="page">Fee shock</a><a href="/fire-drill">Fire drill</a><a href="https://github.com/opengrant-tech">GitHub ↗</a></nav>
+</div></div>
+
+<div class="edge">
+  <div class="eyebrow">Calculator · SIMD-0781</div>
+  <div class="mast">
+    <h1>PQ Fee Shock</h1>
+    <p class="lede">SIMD-0781 prices a signature by its <b>witness bytes</b>:
+    <code>fee = ceil(excess_witness_bytes / 64) × lamports_per_signature</code>, where excess is everything above the 65-byte baseline.
+    A post-quantum spend is thousands of bytes. Move the slider.</p>
+  </div>
+
+  <div class="calc">
+    <div class="fld">
+      <label>witness bytes</label>
+      <input id="bytes" type="number" value="3805" min="0" max="12288" step="1">
+      <input id="range" type="range" value="3805" min="0" max="12288" step="1">
+      <div class="hint">ML-DSA-44 compact spend: 3,805 B · Ed25519: 64 B</div>
+    </div>
+    <div class="fld">
+      <label>lamports per signature (base fee)</label>
+      <input id="lps" type="number" value="5000" min="0" max="100000" step="1">
+      <div class="hint">default 5,000 lamports</div>
+    </div>
+  </div>
+
+  <div class="presets">
+    <button data-bytes="64">Ed25519 · 64 B</button>
+    <button data-bytes="1722">FN-DSA-R3-512 · 1,722 B</button>
+    <button data-bytes="3805">ML-DSA-44 · 3,805 B</button>
+    <button data-bytes="7929">SLH-DSA-SHA2-128s · 7,929 B</button>
+  </div>
+
+  <div class="out">
+    <div class="b"><div class="n red" id="fee">—</div><div class="l">fee · lamports</div></div>
+    <div class="b"><div class="n" id="sol">—</div><div class="l">SOL</div></div>
+    <div class="b"><div class="n" id="mult">—</div><div class="l">× today's fee</div></div>
+    <div class="b"><div class="n" id="excess">—</div><div class="l">excess bytes</div></div>
+    <div class="b"><div class="n" id="cu">—</div><div class="l">CU · 4 per excess byte</div></div>
+  </div>
+
+  <h2>Reference sizes (pq-key-registry, compact-proof spends)</h2>
+  <table>
+    <tr><th>signature scheme</th><th>witness bytes</th><th>fee at 5,000 lamports/sig</th></tr>
+    <tr><td>Ed25519</td><td>64</td><td>5,000</td></tr>
+    <tr><td>FN-DSA-R3-512 (k=2)</td><td>1,722</td><td>130,000</td></tr>
+    <tr><td>ML-DSA-44 (k=2)</td><td>3,805</td><td class="hl">295,000</td></tr>
+    <tr><td>SLH-DSA-SHA2-128s (k=1)</td><td>7,929</td><td>615,000</td></tr>
+  </table>
+  <div class="note">sizes from solana-program/pq-key-registry#79 (compact Merkle proofs). fees from the SIMD-0781 formula with lamports_per_signature = 5,000.</div>
+
+  <h2>The formula</h2>
+<pre>excess_witness_bytes = max(0, witness_bytes − 65)
+fee                  = ceil(excess_witness_bytes / 64) × lamports_per_signature
+CU                   = 4 × excess_witness_bytes        <span style="color:var(--ink-3)">(SIGNATURE_WITNESS_BYTE_COST)</span>
+
+<span style="color:var(--ink-3)"># SIMD-0781 flood numbers (from the PR):</span>
+blockstore flood cost  1,311.5 SOL/TB  ──▶  76,722.6 SOL/TB   (58.5×)</pre>
+  <div class="note">feature gate: <code>enable_pq_witness_byte_pricing</code> · source: <a class="u" href="https://github.com/solana-foundation/solana-improvement-documents/pull/781">SIMD-0781</a> · not live until the gate is activated.</div>
+
+  <footer class="site">opengrant.tech / feeshock — a calculator, not financial advice · <a href="https://github.com/opengrant-tech">github.com/opengrant-tech</a></footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const fmtSol = n => (n / 1e9).toLocaleString('en-US', {maximumFractionDigits: 6});
+function calc() {
+  const b = Math.max(0, Number($('bytes').value) || 0);
+  const lps = Math.max(0, Number($('lps').value) || 0);
+  const excess = Math.max(0, b - 65);
+  const blocks = Math.ceil(excess / 64);
+  const fee = blocks * lps;
+  $('fee').textContent = fmt(fee);
+  $('sol').textContent = fmtSol(fee) + ' SOL';
+  $('mult').textContent = (lps > 0 ? (fee / lps).toFixed(1) : '0') + '×';
+  $('excess').textContent = fmt(excess);
+  $('cu').textContent = fmt(4 * excess);
+  $('range').value = Math.min(12288, b);
+}
+$('bytes').addEventListener('input', () => { $('range').value = Math.min(12288, Math.max(0, Number($('bytes').value) || 0)); calc(); });
+$('range').addEventListener('input', () => { $('bytes').value = $('range').value; calc(); });
+$('lps').addEventListener('input', calc);
+document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => { $('bytes').value = b.dataset.bytes; calc(); }));
+calc();
+</script>
+</body>
+</html>

@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import slot_app
 import pqphone_app
+import pq_app
 
 PORT = int(os.environ.get("SOCIALAPI_PORT", "3005"))
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
@@ -52,12 +53,12 @@ footer.site{margin-top:40px;padding:16px 0 30px;border-top:1px solid var(--line)
 <body>
 <div class="top"><div class="edge">
   <a class="brand" href="/"><svg width="20" height="20" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d81f2a"/><path d="M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z" fill="#ffffff"/></svg>open<span>grant</span></a>
-  <nav class="nav"><a href="/slot">Slot</a><a href="/pqphone">PQ phone</a><a href="https://github.com/opengrant-tech">GitHub ↗</a></nav>
+  <nav class="nav"><a href="/slot">Slot</a><a href="/pqphone">PQ phone</a><a href="/1.4m">1.4M</a><a href="/pqyet">PQ yet?</a><a href="https://github.com/opengrant-tech">GitHub ↗</a></nav>
 </div></div>
 <div class="edge">
   <div class="mast">
     <h1>opengrant</h1>
-    <p>Two things we shipped this week.</p>
+    <p>Two benchmarks, one timechain, and four post-quantum experiments built on them.</p>
   </div>
   <div class="projects">
     <div class="pj">
@@ -71,6 +72,30 @@ footer.site{margin-top:40px;padding:16px 0 30px;border-top:1px solid var(--line)
       <h2><a href="/pqphone">PQ Phone Bench</a></h2>
       <p>ML-DSA-44 sign 466 µs · verify 142 µs on a ₹12k Moto G40 — measured, not modeled. A 50ms slot gives ~100× room for a wallet signature.</p>
       <div class="m"><a href="/pqphone">opengrant.tech/pqphone</a> · <a href="https://github.com/opengrant-tech/pqphone-bench">source on GitHub ↗</a></div>
+    </div>
+    <div class="pj">
+      <div class="k">challenge · Solana SBF</div>
+      <h2><a href="/1.4m">1.4M — the ML-DSA compute wall</a></h2>
+      <p>ML-DSA-44 verify in SBF blows the 1.4M CU cap before the message is checked. Leaderboard for anyone who can make it fit.</p>
+      <div class="m"><a href="/1.4m">opengrant.tech/1.4m</a> · <a href="https://github.com/opengrant-tech/pq-verify-sbf">source on GitHub ↗</a></div>
+    </div>
+    <div class="pj">
+      <div class="k">tracker · live</div>
+      <h2><a href="/pqyet">Are we PQ yet?</a></h2>
+      <p>SIMD-0781 / 0782, agave PRs and pq-key-registry — pulled from GitHub, with the Feb 2027 target.</p>
+      <div class="m"><a href="/pqyet">opengrant.tech/pqyet</a></div>
+    </div>
+    <div class="pj">
+      <div class="k">calculator · SIMD-0781</div>
+      <h2><a href="/feeshock">PQ Fee Shock</a></h2>
+      <p>Byte-weighted signature fees: what an ML-DSA-44 spend costs once witness bytes are priced in 64-byte blocks.</p>
+      <div class="m"><a href="/feeshock">opengrant.tech/feeshock</a></div>
+    </div>
+    <div class="pj">
+      <div class="k">interactive · Q-day</div>
+      <h2><a href="/fire-drill">Q-Day Fire Drill</a></h2>
+      <p>What happens to your wallet if ed25519 breaks tonight — with a registered PQ key, or without one.</p>
+      <div class="m"><a href="/fire-drill">opengrant.tech/fire-drill</a></div>
     </div>
   </div>
   <footer class="site">opengrant.tech · <a href="https://github.com/opengrant-tech">github.com/opengrant-tech</a></footer>
@@ -181,6 +206,12 @@ class H(BaseHTTPRequestHandler):
                     return
             except Exception as e:
                 return self._send(502, {"error": "pqphone: " + str(e)[:160]})
+        if p in ("/1.4m", "/1.4m/leaderboard.json", "/pqyet", "/pqyet/api/status", "/feeshock", "/fire-drill"):
+            try:
+                if pq_app.pq_route(self, p, qs):
+                    return
+            except Exception as e:
+                return self._send(502, {"error": "pq: " + str(e)[:160]})
         return _nf(self, p)
 
     def do_HEAD(self):

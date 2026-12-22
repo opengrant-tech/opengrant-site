@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1.4M — the SBF ML-DSA compute-unit challenge | opengrant</title>
+<meta name="description" content="Inside Solana's SBF, decoding an ML-DSA-44 public key alone exceeds the 1.4M CU per-transaction cap. The challenge: make ML-DSA-44 verify fit inside 1.4M CU. Leaderboard + rules.">
+<meta property="og:title" content="1.4M — make ML-DSA-44 verify fit inside Solana's compute cap">
+<meta property="og:description" content="Decoding the public key alone: >1,400,000 CU. Stack frame: 60,992 B vs a 4,096 B limit. Leaderboard below.">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/site.css?v=og3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23d81f2a'/><path d='M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z' fill='%23fff'/></svg>">
+<style>
+body{font-size:15px;line-height:1.55}
+.top,.top .edge{height:52px}
+.eyebrow{font:600 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:30px 0 6px}
+.mast{padding:0}
+.mast h1{font-size:38px;line-height:1.06;letter-spacing:-.035em;margin:0;font-weight:750;max-width:22ch}
+.mast p.lede{color:var(--ink-2);margin:12px 0 0;max-width:66ch;font-size:15.5px}
+.bigrow{display:flex;gap:34px;flex-wrap:wrap;padding:24px 0 10px;border-bottom:1px solid var(--line-2)}
+.bigrow .b .n{font:700 40px/1 var(--mono);letter-spacing:-.03em}
+.bigrow .b .n.red{color:var(--accent)}
+.bigrow .b .l{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);padding-top:6px}
+h2{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:30px 0 8px}
+table{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink-3);font-weight:600}
+td.hl{color:var(--accent);font-weight:700}
+.note{font:12px var(--mono);color:var(--ink-3);margin-top:8px}
+.empty{border:1px dashed var(--line-3);border-radius:8px;padding:18px 20px;color:var(--ink-2);font-size:14px;margin-top:10px}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:14px 16px;font:12.5px/1.55 var(--mono);overflow:auto}
+pre b{color:#ff6a5e;font-weight:600}
+ol{padding-left:20px;margin:8px 0 0}
+ol li{margin:5px 0;color:var(--ink-2)}
+code{font-family:var(--mono);font-size:.92em;color:var(--ink-2)}
+a.u{border-bottom:1px solid var(--line-3)}
+a.u:hover{border-color:var(--accent)}
+footer.site{margin-top:36px;padding:16px 0 30px;border-top:1px solid var(--line);color:var(--ink-3);font:11.5px var(--mono)}
+</style>
+</head>
+<body>
+<div class="top"><div class="edge">
+  <a class="brand" href="/"><svg width="20" height="20" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d81f2a"/><path d="M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z" fill="#ffffff"/></svg>open<span>grant</span></a>
+  <nav class="nav"><a href="/1.4m" aria-current="page">1.4M</a><a href="/pqyet">PQ yet?</a><a href="/feeshock">Fee shock</a><a href="/fire-drill">Fire drill</a><a href="https://github.com/opengrant-tech/pq-verify-sbf">GitHub ↗</a></nav>
+</div></div>
+
+<div class="edge">
+  <div class="eyebrow">Challenge · Solana SBF · post-quantum</div>
+  <div class="mast">
+    <h1>Make ML-DSA-44 verify fit inside 1.4M&nbsp;CU.</h1>
+    <p class="lede">We measured what it costs to verify an ML-DSA-44 signature <em>inside</em> a Solana program (SBF, no precompile):
+    decoding the public key alone exceeds the 1.4M CU per-transaction cap, and cargo-build-sbf flags stack frames up to
+    60,992 B against a 4,096 B limit. The challenge: a verifier that returns <code>true</code> inside the cap.</p>
+  </div>
+
+  <div class="bigrow">
+    <div class="b"><div class="n red">&gt;1,400,000</div><div class="l">CU · decode verifying key</div></div>
+    <div class="b"><div class="n">60,992 B</div><div class="l">stack frame</div></div>
+    <div class="b"><div class="n">4,096 B</div><div class="l">SBF frame limit</div></div>
+    <div class="b"><div class="n">1,400,000</div><div class="l">per-tx CU cap</div></div>
+  </div>
+
+  <h2>Measured baseline</h2>
+  <table>
+    <tr><th>step</th><th>compute units</th></tr>
+    <tr><td>noop instruction</td><td>299</td></tr>
+    <tr><td><code>EncodedVerifyingKey::try_from</code></td><td>122</td></tr>
+    <tr><td><code>Signature::decode</code></td><td>33,767</td></tr>
+    <tr><td><code>VerifyingKey::decode</code> (expand_a + t1 NTT + tr)</td><td class="hl">&gt; 1,400,000 · exceeded</td></tr>
+    <tr><td>full <code>verify(msg, sig)</code></td><td class="hl">&gt; 1,400,000 · exceeded</td></tr>
+  </table>
+  <div class="note">solana-test-validator 4.4.2 (Agave) · cargo-build-sbf 4.5.0 · rustc 1.95.0 · ml-dsa 0.0.4 (no_std) · vector: fips204 0.5.2, 200 B message · blob <code>pk||sig||msg</code> = 3,932 B. “exceeded” = <code>consumed 1399850 of 1399850 compute units</code> → <code>exceeded CUs meter at BPF instruction</code>.</div>
+
+  <h2>Leaderboard</h2>
+  <table id="lb">
+    <thead><tr><th>#</th><th>name</th><th>CU</th><th>repo</th><th>notes</th></tr></thead>
+    <tbody id="lbbody"><tr><td colspan="5" style="color:var(--ink-3)">loading…</td></tr></tbody>
+  </table>
+  <div id="lbempty" class="empty" hidden><b>No entries yet.</b> Be the first to get an ML-DSA-44 verifier under 1,400,000 CU — or to report the best number you reached.</div>
+
+  <h2>Rules</h2>
+  <ol>
+    <li>Fixed vector: <code>gen/</code> in the repo produces <code>blob.bin</code> = <code>pk (1,312 B) || sig (2,420 B) || msg (200 B)</code> = 3,932 B. The blob sits in one read-only account.</li>
+    <li>Your program gets that account and must return success for the valid signature (and must reject a mutated message).</li>
+    <li>Judged on <code>solana-test-validator</code> (Agave 4.4.2) with <code>ComputeBudget.setComputeUnitLimit(1_400_000)</code>: the verify instruction's <code>computeUnitsConsumed</code> must stay under 1,400,000 and the transaction must succeed.</li>
+    <li>Submit: open a PR adding an entry to <code>leaderboard.json</code> in <a class="u" href="https://github.com/opengrant-tech/pq-verify-sbf">opengrant-tech/pq-verify-sbf</a> — <code>{"name": "...", "handle": "@...", "cu": 0, "repo": "https://...", "notes": "..."}</code>.</li>
+  </ol>
+
+  <h2>Start</h2>
+<pre>git clone https://github.com/opengrant-tech/pq-verify-sbf
+cat README.md   # baseline numbers, repro, stack-frame diagnostics
+
+<span style="color:var(--ink-3)"># current result (ml-dsa 0.0.4, no_std):</span>
+tag 2 decode vk  → consumed 1399850 of 1399850 CU → exceeded
+tag 1 full verify → consumed 1399850 of 1399850 CU → exceeded</pre>
+
+  <footer class="site">opengrant.tech / 1.4m — measured 2026-12-22 · <a href="https://github.com/opengrant-tech/pq-verify-sbf">github.com/opengrant-tech/pq-verify-sbf</a></footer>
+</div>
+
+<script>
+fetch('/1.4m/leaderboard.json').then(r => r.json()).then(rows => {
+  const tb = document.getElementById('lbbody');
+  if (!Array.isArray(rows) || rows.length === 0) {
+    tb.innerHTML = '<tr><td colspan="5" style="color:var(--ink-3)">—</td></tr>';
+    document.getElementById('lbempty').hidden = false;
+    return;
+  }
+  rows.sort((a, b) => (a.cu || 0) - (b.cu || 0));
+  tb.innerHTML = rows.map((r, i) =>
+    '<tr><td>' + (i + 1) + '</td><td>' + (r.name || '') + '</td><td class="hl">' + (r.cu || 0).toLocaleString() +
+    '</td><td>' + (r.repo ? '<a class="u" href="' + r.repo + '">repo ↗</a>' : '') +
+    '</td><td>' + (r.notes || '') + '</td></tr>').join('');
+}).catch(() => { document.getElementById('lbbody').innerHTML = '<tr><td colspan="5">leaderboard unavailable</td></tr>'; });
+</script>
+</body>
+</html>

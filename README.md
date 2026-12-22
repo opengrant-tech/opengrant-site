@@ -4,13 +4,17 @@
 
 ![opengrant.tech landing](docs/screenshot.png)
 
-The site at <https://www.opengrant.tech> — a minimal Python server that serves two projects:
+The site at <https://www.opengrant.tech> — a minimal Python server that serves six projects:
 
 | route | source | what |
 |---|---|---|
 | `/` | `socialapi.py` | landing page (two project cards) |
 | `/slot`, `/slot/api/*`, `/slot/web3.js` | `slot_app.py` + `web/slot.html` | **Slot** — a Harberger-taxed timechain on Solana devnet |
 | `/pqphone` | `pqphone_app.py` + `web/pqphone.html` | **PQ Phone Bench** — ML-DSA-44 measured on a Moto G40 |
+| `/1.4m`, `/1.4m/leaderboard.json` | `pq_app.py` + `web/one4m.html` | **1.4M** — the SBF ML-DSA-44 compute-unit challenge + leaderboard |
+| `/pqyet`, `/pqyet/api/status` | `pq_app.py` + `web/pqyet.html` | **Are we PQ yet?** — live GitHub tracker of the Solana PQ PRs |
+| `/feeshock` | `pq_app.py` + `web/feeshock.html` | **PQ Fee Shock** — SIMD-0781 byte-weighted fee calculator |
+| `/fire-drill` | `pq_app.py` + `web/firedrill.html` | **Q-Day Fire Drill** — interactive ed25519-breaks simulation |
 | `/site.css` | `web/site.css` | shared stylesheet |
 | `/health` | `socialapi.py` | `{"ok": true, "ts": ...}` |
 

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Are we PQ yet? — Solana post-quantum migration tracker | opengrant</title>
+<meta name="description" content="Live tracker of Solana's post-quantum migration: SIMD-0781, SIMD-0782, agave PRs and pq-key-registry status pulled from GitHub, with the Feb 2027 target.">
+<link rel="stylesheet" href="/site.css?v=og3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23d81f2a'/><path d='M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z' fill='%23fff'/></svg>">
+<style>
+body{font-size:15px;line-height:1.55}
+.top,.top .edge{height:52px}
+.eyebrow{font:600 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:30px 0 6px}
+.mast h1{font-size:44px;line-height:1.02;letter-spacing:-.04em;margin:0;font-weight:780}
+.mast p.lede{color:var(--ink-2);margin:12px 0 0;max-width:66ch;font-size:15.5px}
+.verdict{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-end;padding:22px 0 12px;border-bottom:1px solid var(--line-2)}
+.verdict .v{font:780 54px/1 var(--mono);letter-spacing:-.04em}
+.verdict .v.no{color:var(--accent)}
+.verdict .d .n{font:700 34px/1 var(--mono)}
+.verdict .d .l{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);padding-top:6px}
+h2{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:30px 0 8px}
+table{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink-3);font-weight:600}
+td.st{white-space:nowrap}
+.open{color:var(--accent)}
+.merged{color:#15803d}
+.closed{color:var(--ink-3)}
+.tl{list-style:none;padding:0;margin:10px 0 0;border-left:2px solid var(--line-2)}
+.tl li{position:relative;padding:0 0 16px 18px;color:var(--ink-2);font-size:14px}
+.tl li:before{content:"";position:absolute;left:-5px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+.tl li.now:before{background:var(--accent)}
+.tl b{color:var(--ink);font-family:var(--mono);font-size:12.5px;font-weight:600}
+.note{font:12px var(--mono);color:var(--ink-3);margin-top:10px}
+a.u{border-bottom:1px solid var(--line-3)}
+a.u:hover{border-color:var(--accent)}
+footer.site{margin-top:36px;padding:16px 0 30px;border-top:1px solid var(--line);color:var(--ink-3);font:11.5px var(--mono)}
+</style>
+</head>
+<body>
+<div class="top"><div class="edge">
+  <a class="brand" href="/"><svg width="20" height="20" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d81f2a"/><path d="M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z" fill="#ffffff"/></svg>open<span>grant</span></a>
+  <nav class="nav"><a href="/1.4m">1.4M</a><a href="/pqyet" aria-current="page">PQ yet?</a><a href="/feeshock">Fee shock</a><a href="/fire-drill">Fire drill</a><a href="https://github.com/opengrant-tech">GitHub ↗</a></nav>
+</div></div>
+
+<div class="edge">
+  <div class="eyebrow">Tracker · Solana post-quantum</div>
+  <div class="mast">
+    <h1>Are we PQ yet?</h1>
+    <p class="lede">Solana core developers are targeting February 2027 for post-quantum signatures and consensus safety.
+    Below: the open PRs that carry the migration — pulled live from GitHub — and the timeline.</p>
+  </div>
+
+  <div class="verdict">
+    <div class="v no" id="verdict">…</div>
+    <div class="d"><div class="n" id="days">—</div><div class="l">days to Feb 2027 target</div></div>
+    <div class="d"><div class="n" id="merged">—</div><div class="l">tracked PRs merged</div></div>
+    <div class="d"><div class="n" id="open">—</div><div class="l">tracked PRs open</div></div>
+  </div>
+
+  <h2>The PRs carrying it</h2>
+  <table>
+    <thead><tr><th>what</th><th>pr</th><th>state</th><th>updated</th></tr></thead>
+    <tbody id="prs"><tr><td colspan="4">loading…</td></tr></tbody>
+  </table>
+  <div class="note" id="gen"></div>
+
+  <h2>Timeline (@solana, Dec 20 2026)</h2>
+  <ul class="tl">
+    <li><b>Jul 2026</b> — Quantumglow proposal published</li>
+    <li><b>Oct 2026</b> — PQC Agave prototype cluster</li>
+    <li><b>Dec 2026</b> — PQC Agave public testnet</li>
+    <li><b>Dec 2026</b> — PQC multisig on mainnet</li>
+    <li class="now"><b>Feb 2027</b> — PQC signatures live on mainnet</li>
+    <li class="now"><b>Feb 2027</b> — PQC finality and consensus safety on mainnet</li>
+  </ul>
+
+  <footer class="site">opengrant.tech / pqyet — PR state from the GitHub API, cached 15 min · <a href="https://github.com/opengrant-tech">github.com/opengrant-tech</a></footer>
+</div>
+
+<script>
+fetch('/pqyet/api/status').then(r => r.json()).then(d => {
+  const prs = d.prs || [];
+  const merged = prs.filter(x => x.merged).length;
+  const open = prs.filter(x => x.state === 'open' && !x.merged).length;
+  document.getElementById('verdict').textContent = (merged === prs.length && prs.length) ? 'YES' : 'NOT YET';
+  document.getElementById('days').textContent = d.days_left;
+  document.getElementById('merged').textContent = merged + '/' + prs.length;
+  document.getElementById('open').textContent = open;
+  document.getElementById('gen').textContent = 'generated ' + new Date(d.generated * 1000).toISOString().slice(0, 16).replace('T', ' ') +
+    ' UTC · target ' + d.target;
+  document.getElementById('prs').innerHTML = prs.map(p => {
+    const st = p.error ? 'unavailable' : (p.merged ? 'merged' : p.state);
+    const cls = p.error ? '' : (p.merged ? 'merged' : (p.state === 'open' ? 'open' : 'closed'));
+    return '<tr><td>' + p.label + '</td><td><a class="u" href="' + p.url + '">' + p.repo + '#' + p.num + '</a></td>' +
+      '<td class="st ' + cls + '">' + st + '</td><td>' + (p.updated || '').slice(0, 10) + '</td></tr>';
+  }).join('');
+}).catch(e => { document.getElementById('prs').innerHTML = '<tr><td colspan="4">status unavailable</td></tr>'; });
+</script>
+</body>
+</html>
