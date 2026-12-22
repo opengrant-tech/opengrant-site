@@ -44,13 +44,15 @@ body{font-size:15px;line-height:1.55}
 .pj h2{font-size:19px;margin:6px 0 4px;letter-spacing:-.02em}
 .pj p{color:var(--ink-2);margin:0;font-size:13.5px}
 .pj .m{font:11.5px var(--mono);color:var(--ink-3);margin-top:12px}
+.pj .m a{border-bottom:1px solid var(--line-3)}
+.pj .m a:hover{border-color:var(--accent)}
 footer.site{margin-top:40px;padding:16px 0 30px;border-top:1px solid var(--line);color:var(--ink-3);font:11.5px var(--mono)}
 </style>
 </head>
 <body>
 <div class="top"><div class="edge">
   <a class="brand" href="/"><svg width="20" height="20" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d81f2a"/><path d="M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z" fill="#ffffff"/></svg>open<span>grant</span></a>
-  <nav class="nav"><a href="/slot">Slot</a><a href="/pqphone">PQ phone</a></nav>
+  <nav class="nav"><a href="/slot">Slot</a><a href="/pqphone">PQ phone</a><a href="https://github.com/opengrant-tech">GitHub ↗</a></nav>
 </div></div>
 <div class="edge">
   <div class="mast">
@@ -58,20 +60,20 @@ footer.site{margin-top:40px;padding:16px 0 30px;border-top:1px solid var(--line)
     <p>Two things we shipped this week.</p>
   </div>
   <div class="projects">
-    <a class="pj" href="/slot">
+    <div class="pj">
       <div class="k">devnet · Solana</div>
-      <h2>Slot — Solana's timechain</h2>
+      <h2><a href="/slot">Slot — Solana's timechain</a></h2>
       <p>Every 400ms Solana mints a slot. Claim one, name your price, anyone can buy it — a 5%/yr Harberger tax keeps it honest.</p>
-      <div class="m">opengrant.tech/slot</div>
-    </a>
-    <a class="pj" href="/pqphone">
+      <div class="m"><a href="/slot">opengrant.tech/slot</a> · <a href="https://github.com/opengrant-tech/slot-timechain">source on GitHub ↗</a></div>
+    </div>
+    <div class="pj">
       <div class="k">benchmark · post-quantum</div>
-      <h2>PQ Phone Bench</h2>
-      <p>ML-DSA-44 sign 466 µs · verify 142 µs on a ₹12k Moto G40 — measured, not modelled. A 50ms slot gives ~100× room for a wallet signature.</p>
-      <div class="m">opengrant.tech/pqphone</div>
-    </a>
+      <h2><a href="/pqphone">PQ Phone Bench</a></h2>
+      <p>ML-DSA-44 sign 466 µs · verify 142 µs on a ₹12k Moto G40 — measured, not modeled. A 50ms slot gives ~100× room for a wallet signature.</p>
+      <div class="m"><a href="/pqphone">opengrant.tech/pqphone</a> · <a href="https://github.com/opengrant-tech/pqphone-bench">source on GitHub ↗</a></div>
+    </div>
   </div>
-  <footer class="site">opengrant.tech</footer>
+  <footer class="site">opengrant.tech · <a href="https://github.com/opengrant-tech">github.com/opengrant-tech</a></footer>
 </div>
 </body>
 </html>

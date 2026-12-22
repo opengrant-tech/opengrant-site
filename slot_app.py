@@ -31,8 +31,8 @@ YEAR = 31_536_000
 TAX_BPS = 500          # 5% / year
 FEE_BPS = 200          # 2% / sale
 CLAIM_FEE = 5_000_000  # 0.005 SOL
-SOLANA_BIN = "/Users/myai/.local/share/solana/install/active_release/bin/solana"
-WALLET = "/Users/myai/pqrun-vault/deploy-wallet.json"
+SOLANA_BIN = os.environ.get("SOLANA_BIN", "solana")
+WALLET = os.environ.get("SLOT_WALLET", os.path.expanduser("~/.config/solana/id.json"))
 
 _B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
