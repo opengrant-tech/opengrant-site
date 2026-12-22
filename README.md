@@ -1,3 +1,5 @@
+![opengrant.tech](docs/banner.svg)
+
 # opengrant-site
 
 The site at <https://www.opengrant.tech> — a minimal Python server that serves two projects:
