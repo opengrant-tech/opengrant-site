@@ -65,7 +65,12 @@ def _status():
                           "url": f"https://github.com/{repo}/pull/{num}"})
     target = datetime(2027, 2, 1, tzinfo=timezone.utc)
     left = int((target - datetime.now(timezone.utc)).total_seconds() // 86400)
-    data = {"generated": int(now), "target": "2027-02-01", "days_left": left, "prs": items}
+    merged = sum(1 for x in items if x.get("merged"))
+    opened = sum(1 for x in items if x.get("state") == "open" and not x.get("merged"))
+    verdict = "YES" if (merged == len(items) and items) else "NOT YET"
+    data = {"generated": int(now), "target": "2027-02-01", "days_left": left,
+            "verdict": verdict, "merged": merged, "open": opened, "total": len(items),
+            "prs": items}
     # only cache when every PR resolved (so a failed call retries next time)
     if all("error" not in x for x in items):
         _CACHE["ts"], _CACHE["data"] = now, data
@@ -108,6 +113,13 @@ def _bandwidth():
     return data
 
 
+def _badge():
+    d = _status()
+    msg = f"{d['verdict']} · {d['merged']}/{d['total']} merged"
+    return {"schemaVersion": 1, "label": "PQ yet?", "message": msg,
+            "color": "red" if d["verdict"] != "YES" else "brightgreen"}
+
+
 def pq_route(h, p, qs):
     if p in PAGES:
         fp = os.path.join(WEB, PAGES[p][0])
@@ -131,6 +143,10 @@ def pq_route(h, p, qs):
 
     if p == "/pqyet/api/status":
         h._send(200, _status())
+        return True
+
+    if p == "/pqyet/api/badge":
+        h._send(200, _badge())
         return True
 
     if p == "/bandwidth/api/stats":

@@ -212,7 +212,7 @@ class H(BaseHTTPRequestHandler):
                     return
             except Exception as e:
                 return self._send(502, {"error": "pqphone: " + str(e)[:160]})
-        if p in ("/1.4m", "/1.4m/leaderboard.json", "/pqyet", "/pqyet/api/status", "/feeshock", "/fire-drill", "/bandwidth", "/bandwidth/api/stats"):
+        if p in ("/1.4m", "/1.4m/leaderboard.json", "/pqyet", "/pqyet/api/status", "/pqyet/api/badge", "/feeshock", "/fire-drill", "/bandwidth", "/bandwidth/api/stats"):
             try:
                 if pq_app.pq_route(self, p, qs):
                     return

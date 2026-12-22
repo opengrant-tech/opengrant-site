@@ -81,11 +81,11 @@ footer.site{margin-top:36px;padding:16px 0 30px;border-top:1px solid var(--line)
 <script>
 fetch('/pqyet/api/status').then(r => r.json()).then(d => {
   const prs = d.prs || [];
-  const merged = prs.filter(x => x.merged).length;
-  const open = prs.filter(x => x.state === 'open' && !x.merged).length;
-  document.getElementById('verdict').textContent = (merged === prs.length && prs.length) ? 'YES' : 'NOT YET';
+  const merged = (d.merged !== undefined) ? d.merged : prs.filter(x => x.merged).length;
+  const open = (d.open !== undefined) ? d.open : prs.filter(x => x.state === 'open' && !x.merged).length;
+  document.getElementById('verdict').textContent = d.verdict || ((merged === prs.length && prs.length) ? 'YES' : 'NOT YET');
   document.getElementById('days').textContent = d.days_left;
-  document.getElementById('merged').textContent = merged + '/' + prs.length;
+  document.getElementById('merged').textContent = merged + '/' + (d.total || prs.length);
   document.getElementById('open').textContent = open;
   document.getElementById('gen').textContent = 'generated ' + new Date(d.generated * 1000).toISOString().slice(0, 16).replace('T', ' ') +
     ' UTC · target ' + d.target;
