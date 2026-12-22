@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PQ Bandwidth Bill — what ML-DSA‑44 signatures cost Solana's network | opengrant</title>
+<meta name="description" content="Live mainnet numbers: 640 validators, 4.65 slots/s, ~1,900 non-vote TPS. A 2,420-byte ML-DSA-44 signature turns vote traffic into a bandwidth bill — per slot, per day.">
+<meta property="og:title" content="The post-quantum bandwidth bill">
+<meta property="og:description" content="ML-DSA-44 signatures are 37.8× bigger than ed25519's 64 bytes. Solana's live numbers, computed.">
+<link rel="stylesheet" href="/site.css?v=og3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23d81f2a'/><path d='M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z' fill='%23fff'/></svg>">
+<style>
+body{font-size:15px;line-height:1.55}
+.top,.top .edge{height:52px}
+.eyebrow{font:600 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:30px 0 6px}
+.mast h1{font-size:40px;line-height:1.05;letter-spacing:-.04em;margin:0;font-weight:780;max-width:21ch}
+.mast p.lede{color:var(--ink-2);margin:12px 0 0;max-width:68ch;font-size:15.5px}
+.live{display:flex;gap:34px;flex-wrap:wrap;padding:22px 0 10px;border-bottom:1px solid var(--line-2)}
+.live .b .n{font:700 34px/1 var(--mono);letter-spacing:-.03em}
+.live .b .n.red{color:var(--accent)}
+.live .b .l{font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);padding-top:6px}
+.live .b .s{font:11.5px var(--mono);color:var(--ink-3)}
+h2{font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:30px 0 8px}
+table{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink-3);font-weight:600}
+td.hl{color:var(--accent);font-weight:700}
+.note{font:12px var(--mono);color:var(--ink-3);margin-top:10px}
+.pct{display:flex;align-items:baseline;gap:14px;margin-top:12px}
+.pct .p{font:700 30px var(--mono);letter-spacing:-.03em}
+ul.pts{margin:8px 0 0;padding-left:20px;color:var(--ink-2);font-size:14px}
+ul.pts li{margin:6px 0}
+ul.pts b{color:var(--ink)}
+a.u{border-bottom:1px solid var(--line-3)}
+a.u:hover{border-color:var(--accent)}
+footer.site{margin-top:36px;padding:16px 0 30px;border-top:1px solid var(--line);color:var(--ink-3);font:11.5px var(--mono)}
+</style>
+</head>
+<body>
+<div class="top"><div class="edge">
+  <a class="brand" href="/"><svg width="20" height="20" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#d81f2a"/><path d="M10 23V9h7.6c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9H14V23z" fill="#ffffff"/></svg>open<span>grant</span></a>
+  <nav class="nav"><a href="/1.4m">1.4M</a><a href="/pqyet">PQ yet?</a><a href="/feeshock">Fee shock</a><a href="/fire-drill">Fire drill</a><a href="/bandwidth" aria-current="page">Bandwidth</a><a href="https://github.com/opengrant-tech">GitHub ↗</a></nav>
+</div></div>
+
+<div class="edge">
+  <div class="eyebrow">Live · Solana mainnet · post-quantum</div>
+  <div class="mast">
+    <h1>The post-quantum bandwidth bill.</h1>
+    <p class="lede">ML-DSA-44 signatures are <b>2,420 bytes</b> — 37.8× ed25519's 64. Ethereum researchers just simulated
+    what signatures this size do to a post-quantum slot (Eth Research, Dec 22 2026). Here is Solana's, from live mainnet data.</p>
+  </div>
+
+  <div class="live">
+    <div class="b"><div class="n" id="v">—</div><div class="l">active validators</div></div>
+    <div class="b"><div class="n" id="sps">—</div><div class="l">slots / second</div></div>
+    <div class="b"><div class="n" id="tps">—</div><div class="l">non-vote TPS</div></div>
+    <div class="b"><div class="n red" id="vsigs">—</div><div class="l">vote signatures / second</div></div>
+  </div>
+
+  <h2>Vote signature traffic (one vote per validator per slot)</h2>
+  <table>
+    <thead><tr><th>bytes of vote signatures</th><th>ed25519 · 64 B</th><th>ML-DSA-44 · 2,420 B</th></tr></thead>
+    <tbody id="vt"></tbody>
+  </table>
+
+  <h2>All transaction signatures (non-vote TPS × 1 signature)</h2>
+  <table>
+    <thead><tr><th>bytes of tx signatures</th><th>ed25519 · 64 B</th><th>ML-DSA-44 · 2,420 B</th></tr></thead>
+    <tbody id="tt"></tbody>
+  </table>
+
+  <h2>Against the shred budget</h2>
+  <div class="pct"><div class="p" id="pct">—</div><div>of a 31.56 MB/slot block budget (32,768 data shreds × 963 B, SIMD-0781) — at the live slot rate</div></div>
+  <div class="note" id="capnote"></div>
+
+  <h2>What it would take</h2>
+  <ul class="pts">
+    <li><b>Signature aggregation is not free anymore.</b> BLS folds thousands of votes into 96 B; hash-based PQ signatures cannot — you either keep every signature (smaller committees) or pay for proof aggregation.</li>
+    <li><b>Erasure-coded chunking.</b> The Ethereum simulation's winner (SEACAST) cut 1 MiB payloads into coded chunks and hit every deadline at 50/25 Mbps home links.</li>
+    <li><b>Price the witness bytes.</b> SIMD-0781: 4 CU per excess witness byte + <code>ceil(excess/64) × lamports_per_signature</code> fee — a money brake on 2.4 KB signatures.</li>
+    <li><b>Bigger frames.</b> TxV2 goes to 12 KiB — a 3,805 B ML-DSA-44 spend fits, but the network still carries the bytes.</li>
+  </ul>
+
+  <h2>Assumptions</h2>
+  <div class="note">one vote per active validator per slot · one signature per transaction · signature bytes only (not message bytes, not vote state) · live numbers from Solana mainnet RPC, cached 5 min · slot budget from <a class="u" href="https://github.com/solana-foundation/solana-improvement-documents/pull/781">SIMD-0781</a> · PQ signature sizes: ML-DSA-44 = 2,420 B (FIPS 204) · <a class="u" href="https://ethresear.ch/t/26514">Eth Research: Efficient networking for a post-quantum slot</a>.</div>
+
+  <footer class="site">opengrant.tech / bandwidth — a calculator from live data, not a prediction · <a href="https://github.com/opengrant-tech">github.com/opengrant-tech</a></footer>
+</div>
+
+<script>
+const ED = 64, ML = 2420, SHRED_CAP = 32768 * 963;
+const fmt = (n, d = 1) => n.toLocaleString('en-US', {maximumFractionDigits: d});
+function human(b) {
+  if (b >= 1e12) return fmt(b / 1e12, 2) + ' TB';
+  if (b >= 1e9) return fmt(b / 1e9, 2) + ' GB';
+  if (b >= 1e6) return fmt(b / 1e6, 2) + ' MB';
+  if (b >= 1e3) return fmt(b / 1e3, 1) + ' KB';
+  return fmt(b, 0) + ' B';
+}
+function render(d) {
+  const v = d.validators, sps = d.slots_per_sec, tps = d.tps;
+  document.getElementById('v').textContent = fmt(v, 0);
+  document.getElementById('sps').textContent = fmt(sps, 2);
+  document.getElementById('tps').textContent = fmt(tps, 0);
+  const vs = v * sps;
+  document.getElementById('vsigs').textContent = fmt(vs, 0);
+
+  const vrows = [
+    ['per slot', v, sps],
+    ['per second', vs, 1],
+    ['per day', vs, 86400],
+    ['per year', vs, 86400 * 365],
+  ];
+  document.getElementById('vt').innerHTML = vrows.map(([label, n, k]) =>
+    '<tr><td>' + label + '</td><td>' + human(n * ED * k) + '</td><td class="hl">' + human(n * ML * k) + '</td></tr>').join('');
+
+  const trows = [
+    ['per second', tps, 1],
+    ['per day', tps, 86400],
+    ['per year', tps, 86400 * 365],
+  ];
+  document.getElementById('tt').innerHTML = trows.map(([label, n, k]) =>
+    '<tr><td>' + label + '</td><td>' + human(n * ED * k) + '</td><td class="hl">' + human(n * ML * k) + '</td></tr>').join('');
+
+  const capBps = SHRED_CAP * sps;
+  const pqBps = (vs + tps) * ML;
+  document.getElementById('pct').textContent = fmt(pqBps / capBps * 100, 1) + '%';
+  document.getElementById('capnote').textContent =
+    'shred budget ' + human(SHRED_CAP) + '/slot × ' + fmt(sps, 2) + ' slots/s = ' + human(capBps) + '/s · PQ signature traffic ' + human(pqBps) + '/s';
+}
+fetch('/bandwidth/api/stats').then(r => r.json()).then(render).catch(() => {
+  render({validators: 640, slots_per_sec: 4.65, tps: 1905});
+  document.getElementById('capnote').textContent += ' (fallback values — live fetch failed)';
+});
+</script>
+</body>
+</html>

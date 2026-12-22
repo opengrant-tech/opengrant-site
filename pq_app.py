@@ -18,6 +18,7 @@ PAGES = {
     "/pqyet": ("pqyet.html", 60),
     "/feeshock": ("feeshock.html", 300),
     "/fire-drill": ("firedrill.html", 300),
+    "/bandwidth": ("bandwidth.html", 300),
 }
 
 # ---- AreWePQYet: tracked PRs -------------------------------------------------
@@ -71,6 +72,42 @@ def _status():
     return data
 
 
+# ---- PQ bandwidth bill: live mainnet numbers ---------------------------------
+_MN = "https://api.mainnet-beta.solana.com"
+_BCACHE = {"ts": 0.0, "data": None}
+_BTTL = 300
+
+
+def _rpc(method, params=None):
+    req = urllib.request.Request(
+        _MN,
+        data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or []}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read())["result"]
+
+
+def _bandwidth():
+    now = time.time()
+    if _BCACHE["data"] is not None and now - _BCACHE["ts"] < _BTTL:
+        return _BCACHE["data"]
+    va = _rpc("getVoteAccounts")
+    samples = _rpc("getRecentPerformanceSamples", [30])
+    secs = max(1, sum(s.get("samplePeriodSecs", 60) for s in samples))
+    tps = sum(s.get("numNonVoteTransactions", s.get("numTransactions", 0)) for s in samples) / secs
+    sps = sum(s.get("numSlots", 0) for s in samples) / secs
+    data = {
+        "validators": len(va.get("current", [])),
+        "delinquent": len(va.get("delinquent", [])),
+        "tps": round(tps),
+        "slots_per_sec": round(sps, 2),
+        "ts": int(now),
+    }
+    _BCACHE["ts"], _BCACHE["data"] = now, data
+    return data
+
+
 def pq_route(h, p, qs):
     if p in PAGES:
         fp = os.path.join(WEB, PAGES[p][0])
@@ -94,6 +131,10 @@ def pq_route(h, p, qs):
 
     if p == "/pqyet/api/status":
         h._send(200, _status())
+        return True
+
+    if p == "/bandwidth/api/stats":
+        h._send(200, _bandwidth())
         return True
 
     return False

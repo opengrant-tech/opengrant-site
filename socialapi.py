@@ -97,6 +97,12 @@ footer.site{margin-top:40px;padding:16px 0 30px;border-top:1px solid var(--line)
       <p>What happens to your wallet if ed25519 breaks tonight — with a registered PQ key, or without one.</p>
       <div class="m"><a href="/fire-drill">opengrant.tech/fire-drill</a></div>
     </div>
+    <div class="pj">
+      <div class="k">live · mainnet data</div>
+      <h2><a href="/bandwidth">PQ Bandwidth Bill</a></h2>
+      <p>What 2,420-byte ML-DSA-44 signatures cost Solana's network: vote traffic, tx traffic, and the shred budget — from live mainnet data.</p>
+      <div class="m"><a href="/bandwidth">opengrant.tech/bandwidth</a></div>
+    </div>
   </div>
   <footer class="site">opengrant.tech · <a href="https://github.com/opengrant-tech">github.com/opengrant-tech</a></footer>
 </div>
@@ -206,7 +212,7 @@ class H(BaseHTTPRequestHandler):
                     return
             except Exception as e:
                 return self._send(502, {"error": "pqphone: " + str(e)[:160]})
-        if p in ("/1.4m", "/1.4m/leaderboard.json", "/pqyet", "/pqyet/api/status", "/feeshock", "/fire-drill"):
+        if p in ("/1.4m", "/1.4m/leaderboard.json", "/pqyet", "/pqyet/api/status", "/feeshock", "/fire-drill", "/bandwidth", "/bandwidth/api/stats"):
             try:
                 if pq_app.pq_route(self, p, qs):
                     return
