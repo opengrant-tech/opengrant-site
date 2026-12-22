@@ -2,6 +2,8 @@
 
 # opengrant-site
 
+![opengrant.tech landing](docs/screenshot.png)
+
 The site at <https://www.opengrant.tech> — a minimal Python server that serves two projects:
 
 | route | source | what |
